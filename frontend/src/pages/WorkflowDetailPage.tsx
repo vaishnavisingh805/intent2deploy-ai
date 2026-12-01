@@ -2528,19 +2528,21 @@ export function WorkflowDetailPage() {
     refresh();
   }, [refresh]);
 
-  // Auto-poll while an asynchronous or long-running stage (e.g. validation / Test Trust)
-  // is executing on the server, so the UI updates even if an HTTP proxy times out.
+  // Auto-poll while an action is in flight (`busy`) or an active server-side stage
+  // is running, so the stage rail updates live instead of waiting for a long POST.
   const activeState = workflow?.state;
   useEffect(() => {
-    if (!activeState) return;
-    if (!["INDEXING", "PLANNING", "CHANGES_GENERATING", "TESTS_GENERATING", "VALIDATING", "CI_RUNNING"].includes(activeState)) {
+    const isActiveState =
+      !!activeState &&
+      ["INDEXING", "PLANNING", "CHANGES_GENERATING", "TESTS_GENERATING", "VALIDATING", "CI_RUNNING"].includes(activeState);
+    if (!busy && !isActiveState) {
       return;
     }
     const timer = setInterval(() => {
       void refresh();
-    }, 4000);
+    }, 3000);
     return () => clearInterval(timer);
-  }, [activeState, refresh]);
+  }, [busy, activeState, refresh]);
 
   // Scroll selected stage into view in the rail
   useEffect(() => {
@@ -2559,7 +2561,22 @@ export function WorkflowDetailPage() {
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      const msg = e instanceof Error ? e.message : String(e);
+      // If a reverse proxy timed out while the backend kept running, check the latest state
+      // before surfacing an error so long validation/Test Trust runs don't look failed.
+      if (/failed to fetch|networkerror|timeout|502|504/i.test(msg)) {
+        try {
+          const latest = await api.getWorkflow(id);
+          if (["TESTS_GENERATING", "VALIDATING", "AWAITING_COMMIT_APPROVAL", "COMPLETED", "CI_RUNNING"].includes(latest.state)) {
+            await refresh();
+            setBusy(false);
+            return;
+          }
+        } catch {
+          // fall through to show original error
+        }
+      }
+      setError(msg);
     } finally {
       // Refresh on failure too: a failed step can still change the workflow
       // state (e.g. to FAILED), and stale state offers actions that no longer apply.
