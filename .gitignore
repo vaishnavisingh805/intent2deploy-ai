@@ -1,0 +1,41 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+.git/
+workspaces/
+cloned_repos/
+evaluation/results/*
+# Exactly the 4 original benchmark run files, preserved byte-for-byte
+# (see /tmp/i2d_benchmark_hashes_baseline.txt) — every other file this
+# directory ever accumulates (re-runs, ablation studies, archives) stays
+# ignored.
+!evaluation/results/run_20261124T123133Z.json
+!evaluation/results/run_20261124T142315Z.json
+!evaluation/results/run_20261124T142722Z.json
+!evaluation/results/run_20261124T143131Z.json
+chroma_data/
+*.log
+frontend/.vite/
+
+# Runtime data created while Intent2Deploy runs (staging deployments, logs, screenshots)
+previews/
+prod-logs/
+attachments/
+.pip_tmp/
+.runtime_tmp/

@@ -1,0 +1,32 @@
+{
+  "id": "task_005",
+  "title": "Add input validation to the registration endpoint",
+  "category": "validation_error_handling",
+  "intent": "Add input validation to the registration endpoint.",
+  "repository": "demo-repository",
+  "expected_files": [
+    "src/shopflow/api/auth.py",
+    "src/shopflow/utils/validation.py"
+  ],
+  "acceptance_criteria": [
+    "Registration rejects malformed email addresses with HTTP 400",
+    "Registration rejects weak passwords with HTTP 400",
+    "Valid registrations continue to succeed"
+  ],
+  "validation_commands": [
+    "python3 -m pytest -q"
+  ],
+  "difficulty": "easy",
+  "expected_risks": [
+    "Clients previously able to submit invalid data will now receive 400 responses"
+  ],
+  "expected_tests": [
+    "invalid email rejected",
+    "weak password rejected",
+    "valid registration regression"
+  ],
+  "expected_failure_modes": [
+    "Malformed email accepted",
+    "Weak password accepted"
+  ]
+}

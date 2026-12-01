@@ -1,0 +1,32 @@
+{
+  "id": "task_004",
+  "title": "Add an endpoint to reactivate a deactivated user account",
+  "category": "api_modification",
+  "intent": "Add an API endpoint that allows an administrator to reactivate a previously deactivated user account.",
+  "repository": "demo-repository",
+  "expected_files": [
+    "src/shopflow/api/users.py"
+  ],
+  "acceptance_criteria": [
+    "An admin-only endpoint exists to reactivate a deactivated user",
+    "Reactivating an unknown user returns a clear error response",
+    "A non-admin calling the endpoint is rejected"
+  ],
+  "validation_commands": [
+    "python3 -m pytest -q"
+  ],
+  "difficulty": "easy",
+  "expected_risks": [
+    "The endpoint must be admin-only, matching the existing deactivate endpoint's authorization",
+    "UserService.activate_user already exists and is unit-tested-free, so this is primarily an API wiring change"
+  ],
+  "expected_tests": [
+    "admin reactivates a deactivated user succeeds",
+    "reactivate unknown user returns a clear error",
+    "non-admin cannot reactivate a user"
+  ],
+  "expected_failure_modes": [
+    "Reactivating a user that does not exist",
+    "A non-admin attempting to reactivate a user"
+  ]
+}

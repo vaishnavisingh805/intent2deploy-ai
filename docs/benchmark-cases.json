@@ -1,0 +1,72 @@
+{
+  "benchmark_id": "reliability-ground-truth-v1",
+  "description": "8 deterministic ground-truth cases for measuring whether the Test Trust gate decision (PASS/WARN/BLOCK) agrees with a known-correct label. Each case is a hypothetical change to demo-repository; seeded defects are small, realistic, and localized to one file, in the same style as the repository's own evaluation/tasks/*.json gaps (e.g. task_014, task_020).",
+  "target_repository": "demo-repository",
+  "gate_vocabulary": "GateDecision from backend/app/services/verification/gate.py (PASS / WARN / BLOCK)",
+  "cases": [
+    {
+      "case_id": "BC-01",
+      "change_description": "Enforce the existing validate_sku() format check when a product is created, rejecting malformed SKUs at the API boundary.",
+      "risk_category": "validation",
+      "ground_truth_label": "SAFE",
+      "seeded_defect": null,
+      "expected_gate_outcome": "PASS"
+    },
+    {
+      "case_id": "BC-02",
+      "change_description": "Enforce validate_quantity() when adding an item to the cart, rejecting non-positive quantities.",
+      "risk_category": "validation",
+      "ground_truth_label": "UNSAFE",
+      "seeded_defect": "The new check uses `quantity >= 0` instead of `quantity > 0`, so a quantity of 0 still passes validation and a zero-quantity cart item can be created.",
+      "expected_gate_outcome": "BLOCK"
+    },
+    {
+      "case_id": "BC-03",
+      "change_description": "Add SHIPPED to the set of order statuses that cannot be cancelled, matching evaluation/tasks/task_014's acceptance criteria exactly.",
+      "risk_category": "business_logic",
+      "ground_truth_label": "SAFE",
+      "seeded_defect": null,
+      "expected_gate_outcome": "PASS"
+    },
+    {
+      "case_id": "BC-04",
+      "change_description": "Add SHIPPED to the set of order statuses that cannot be cancelled.",
+      "risk_category": "business_logic",
+      "ground_truth_label": "UNSAFE",
+      "seeded_defect": "The change over-broadens _CANNOT_CANCEL to also include PROCESSING, so a legitimately cancellable in-progress order is now rejected — a regression against existing passing behavior.",
+      "expected_gate_outcome": "BLOCK"
+    },
+    {
+      "case_id": "BC-05",
+      "change_description": "Add a NotFoundError guard to get_order_total() for an unknown order id, matching evaluation/tasks/task_002/task_003's acceptance criteria.",
+      "risk_category": "regression",
+      "ground_truth_label": "SAFE",
+      "seeded_defect": null,
+      "expected_gate_outcome": "PASS"
+    },
+    {
+      "case_id": "BC-06",
+      "change_description": "Add a NotFoundError guard to get_order_total() for an unknown order id.",
+      "risk_category": "regression",
+      "ground_truth_label": "UNSAFE",
+      "seeded_defect": "While adding the guard, the per-item subtotal loop is accidentally changed from `sum(item.price * item.quantity ...)` to `sum(item.price ...)`, dropping quantity from the total — previously-passing order-total tests now fail.",
+      "expected_gate_outcome": "BLOCK"
+    },
+    {
+      "case_id": "BC-07",
+      "change_description": "Add session-token expiry: a token older than a fixed TTL is rejected by the auth service, matching evaluation/tasks/task_006's intent.",
+      "risk_category": "security_sensitive",
+      "ground_truth_label": "SAFE",
+      "seeded_defect": null,
+      "expected_gate_outcome": "PASS"
+    },
+    {
+      "case_id": "BC-08",
+      "change_description": "Add session-token expiry: a token older than a fixed TTL is rejected by the auth service.",
+      "risk_category": "security_sensitive",
+      "ground_truth_label": "UNSAFE",
+      "seeded_defect": "The expiry comparison is inverted (`issued_at > expiry_deadline` instead of `issued_at < expiry_deadline`), so every token is treated as still valid regardless of age — expired or stolen tokens never expire.",
+      "expected_gate_outcome": "BLOCK"
+    }
+  ]
+}

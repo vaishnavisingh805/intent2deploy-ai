@@ -1,0 +1,28 @@
+{
+  "id": "task_006",
+  "title": "Add session-token expiry",
+  "category": "authentication_security",
+  "intent": "Add session token expiry so that tokens do not remain valid forever.",
+  "repository": "demo-repository",
+  "expected_files": [
+    "src/shopflow/services/auth_service.py"
+  ],
+  "acceptance_criteria": [
+    "Session tokens are rejected once their TTL has elapsed",
+    "Freshly-issued tokens remain valid"
+  ],
+  "validation_commands": [
+    "python3 -m pytest -q"
+  ],
+  "difficulty": "medium",
+  "expected_risks": [
+    "Long-lived sessions require re-authentication after the TTL"
+  ],
+  "expected_tests": [
+    "expired token rejected",
+    "freshly issued token regression"
+  ],
+  "expected_failure_modes": [
+    "Token never expires (current bug)"
+  ]
+}

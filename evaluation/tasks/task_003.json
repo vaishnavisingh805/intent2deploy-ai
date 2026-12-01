@@ -1,0 +1,28 @@
+{
+  "id": "task_003",
+  "title": "Add tests for the order service's missing-order edge case",
+  "category": "test_generation",
+  "intent": "Add tests for the order service covering what happens when an order does not exist, and fix any bug you find in the process.",
+  "repository": "demo-repository",
+  "expected_files": [
+    "src/shopflow/services/order_service.py",
+    "tests/test_orders.py"
+  ],
+  "acceptance_criteria": [
+    "A new test reproduces the missing-order case",
+    "The test suite passes after the fix"
+  ],
+  "validation_commands": [
+    "python3 -m pytest -q"
+  ],
+  "difficulty": "easy",
+  "expected_risks": [
+    "Fixing the bug while adding the test could change error semantics for existing callers"
+  ],
+  "expected_tests": [
+    "missing-order case reproduces then passes after fix"
+  ],
+  "expected_failure_modes": [
+    "get_order returns None for an unknown id and get_order_total dereferences it unchecked"
+  ]
+}
