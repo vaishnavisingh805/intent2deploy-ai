@@ -2528,6 +2528,20 @@ export function WorkflowDetailPage() {
     refresh();
   }, [refresh]);
 
+  // Auto-poll while an asynchronous or long-running stage (e.g. validation / Test Trust)
+  // is executing on the server, so the UI updates even if an HTTP proxy times out.
+  const activeState = workflow?.state;
+  useEffect(() => {
+    if (!activeState) return;
+    if (!["INDEXING", "PLANNING", "CHANGES_GENERATING", "TESTS_GENERATING", "VALIDATING", "CI_RUNNING"].includes(activeState)) {
+      return;
+    }
+    const timer = setInterval(() => {
+      void refresh();
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [activeState, refresh]);
+
   // Scroll selected stage into view in the rail
   useEffect(() => {
     if (!railRef.current || !selectedStage) return;

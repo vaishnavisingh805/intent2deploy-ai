@@ -39,6 +39,16 @@ services:
         value: "120"
       - key: DOCKER_VALIDATION
         value: "false"
+      - key: MUTATION_MAX_MUTANTS
+        value: "6"
+      - key: MUTATION_BUDGET_SECONDS
+        value: "25"
+      - key: MUTATION_PER_MUTANT_TIMEOUT_SECONDS
+        value: "15"
+      - key: PROD_LOAD_REQUESTS
+        value: "60"
+      - key: PROD_LOAD_CONCURRENCY
+        value: "10"
       - key: GIT_AUTHOR_NAME
         value: Intent2Deploy AI
       - key: GIT_AUTHOR_EMAIL
