@@ -6,6 +6,7 @@ separate, also-gated operation in github/github_ops.py.
 """
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from dataclasses import dataclass
@@ -115,11 +116,33 @@ class CommitInfo:
     branch: str
 
 
+def _ensure_git_identity(repo: Repo) -> None:
+    """Ensure the repo has a committer/author identity when running in clean
+    containers (e.g. Render, Docker) that have no global ~/.gitconfig."""
+    try:
+        has_name = bool(repo.git.config("--get", "user.name").strip())
+    except GitCommandError:
+        has_name = bool(os.environ.get("GIT_AUTHOR_NAME") and os.environ.get("GIT_COMMITTER_NAME"))
+    try:
+        has_email = bool(repo.git.config("--get", "user.email").strip())
+    except GitCommandError:
+        has_email = bool(os.environ.get("GIT_AUTHOR_EMAIL") and os.environ.get("GIT_COMMITTER_EMAIL"))
+    if has_name and has_email:
+        return
+    with repo.config_writer(config_level="repository") as writer:
+        if not has_name:
+            writer.set_value("user", "name", os.environ.get("GIT_AUTHOR_NAME") or "Intent2Deploy AI")
+        if not has_email:
+            writer.set_value("user", "email", os.environ.get("GIT_AUTHOR_EMAIL") or "intent2deploy@local.invalid")
+
+
 def ensure_repo(path: Path) -> Repo:
     try:
-        return Repo(path)
+        repo = Repo(path)
     except InvalidGitRepositoryError:
-        return Repo.init(path)
+        repo = Repo.init(path)
+    _ensure_git_identity(repo)
+    return repo
 
 
 def branch_name_for_workflow(workflow_id: str) -> str:

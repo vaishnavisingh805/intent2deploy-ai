@@ -39,6 +39,14 @@ services:
         value: "120"
       - key: DOCKER_VALIDATION
         value: "false"
+      - key: GIT_AUTHOR_NAME
+        value: Intent2Deploy AI
+      - key: GIT_AUTHOR_EMAIL
+        value: intent2deploy@local.invalid
+      - key: GIT_COMMITTER_NAME
+        value: Intent2Deploy AI
+      - key: GIT_COMMITTER_EMAIL
+        value: intent2deploy@local.invalid
       - key: ANTHROPIC_API_KEY
         sync: false
       - key: OPENAI_API_KEY
