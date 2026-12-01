@@ -2490,7 +2490,7 @@ export function WorkflowDetailPage() {
   const prevState = useRef<string | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (silent = false) => {
     try {
       const [wf, ev, pl] = await Promise.all([
         api.getWorkflow(id),
@@ -2500,6 +2500,7 @@ export function WorkflowDetailPage() {
       setWorkflow(wf);
       setEvents(ev.events);
       setPipeline(pl.stages);
+      setError((prev) => (/failed to fetch|networkerror|timeout|502|504/i.test(prev) ? "" : prev));
 
       // Auto-select the active/awaiting stage on first load or state change
       if (prevState.current !== wf.state) {
@@ -2520,7 +2521,9 @@ export function WorkflowDetailPage() {
         }
       }
     } catch (e) {
-      setError(String(e));
+      if (!silent) {
+        setError(String(e));
+      }
     }
   }, [id]);
 
@@ -2539,7 +2542,7 @@ export function WorkflowDetailPage() {
       return;
     }
     const timer = setInterval(() => {
-      void refresh();
+      void refresh(true);
     }, 3000);
     return () => clearInterval(timer);
   }, [busy, activeState, refresh]);
